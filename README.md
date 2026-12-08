@@ -33,6 +33,7 @@ A multi-tenant school management platform built with **Node.js, Express 5, Mongo
 - **Communication:** announcements targeted by role
 - **Dashboard:** role-aware overview (people, today's attendance, fee collection)
 - **Platform quality:** CSRF, rate limiting, strict headers, input sanitizing, request IDs, graceful shutdown, health probes
+- **Interface:** server-rendered pages on the platform host and on each school host. Light, dark, and auto follow the browser. Each school stores its own colour finish in settings.
 
 ## Quick start
 
@@ -360,4 +361,3 @@ Starts the real app and drives it over HTTP against a real MongoDB (119 checks):
 - CSV/Excel bulk import and export
 - SMS and email notifications
 - Timetable, library, transport
-- Server-rendered pages (EJS views); the API is complete, the UI is not

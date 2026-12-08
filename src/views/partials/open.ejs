@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-accent="<%= accent %>" data-appearance="light" data-choice="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <% if (useCsrf) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
+  <title><%= title %> — <%= brand %></title>
+  <link rel="stylesheet" href="/styles/app.css">
+  <script nonce="<%= cspNonce %>">
+    (function () {
+      var match = document.cookie.match(/(?:^|; )appearance=([^;]*)/);
+      var choice = match ? decodeURIComponent(match[1]) : 'auto';
+      if (choice !== 'light' && choice !== 'dark' && choice !== 'auto') choice = 'auto';
+      var dark = choice === 'dark' || (choice === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var root = document.documentElement;
+      root.dataset.choice = choice;
+      root.dataset.appearance = dark ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body>
+  <header class="global">
+    <a class="wordmark" href="/"><%= brand %></a>
+    <div class="global-actions">
+      <div class="segment" data-appearance-toggle role="group" aria-label="Appearance">
+        <button type="button" data-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-choice="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-choice="auto" aria-pressed="false">Auto</button>
+      </div>
+      <% if (user) { %>
+        <a class="who" href="/account/password"><%= user.name %></a>
+        <form action="/api/v1/auth/logout" method="post" data-next="/login">
+          <button class="text" type="submit">Sign out</button>
+        </form>
+      <% } else if (!isSchool && !isPlatform) { %>
+        <a class="nav-link" href="<%= platformUrl %>">Platform</a>
+      <% } %>
+    </div>
+  </header>
+  <% if (nav.length) { %>
+    <nav class="local" aria-label="Sections">
+      <div class="wrap">
+        <% nav.forEach(function (item) { %>
+          <a href="<%= item.href %>"<% if (item.current) { %> aria-current="page"<% } %>><%= item.label %></a>
+        <% }) %>
+      </div>
+    </nav>
+  <% } %>
+  <main class="wrap">

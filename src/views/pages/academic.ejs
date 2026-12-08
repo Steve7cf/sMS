@@ -1,0 +1,232 @@
+<%- include('../partials/open') %>
+<div class="page-head">
+  <h1>Academic</h1>
+  <p class="lede">Set the year, then the term, then classes and the subjects they take.</p>
+  <% if (notice) { %><p class="banner"><%= notice %></p><% } %>
+</div>
+
+<% if (allow('academic-years:read')) { %>
+<section class="block">
+  <h2>Years</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Year</th><th>Starts</th><th>Ends</th><th></th></tr></thead>
+      <tbody>
+        <% if (!years.length) { %><tr><td class="empty" colspan="4">No years yet.</td></tr><% } %>
+        <% years.forEach(function (year) { %>
+          <tr>
+            <td><%= year.name %><% if (year.isCurrent) { %> · Current<% } %></td>
+            <td><%= ymd(year.startDate) %></td>
+            <td><%= ymd(year.endDate) %></td>
+            <td class="actions">
+              <% if (allow('academic-years:write') && !year.isCurrent) { %>
+                <form class="inline" action="/api/v1/academic-years/<%= year._id %>/set-current" method="post" data-next="/academic?notice=Current%20year%20set">
+                  <button class="text" type="submit">Make current</button>
+                </form>
+              <% } %>
+              <% if (allow('academic-years:write')) { %>
+                <form class="inline" action="/api/v1/academic-years/<%= year._id %>" method="post" data-method="DELETE" data-next="/academic?notice=Year%20removed" data-confirm="Remove this year?">
+                  <button class="text" type="submit">Remove</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (allow('academic-years:write')) { %>
+    <form class="form-grid" action="/api/v1/academic-years" method="post" data-next="/academic?notice=Year%20added">
+      <p class="form-error span-2" data-error hidden></p>
+      <label class="field"><span>Name</span><input name="name" required maxlength="50" placeholder="2026"></label>
+      <label class="field"><span>Starts</span><input name="startDate" type="date" required></label>
+      <label class="field"><span>Ends</span><input name="endDate" type="date" required></label>
+      <div><button class="button" type="submit">Add year</button></div>
+    </form>
+  <% } %>
+</section>
+<% } %>
+
+<% if (allow('terms:read')) { %>
+<section class="block">
+  <h2>Terms</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Term</th><th>Year</th><th>Starts</th><th>Ends</th><th></th></tr></thead>
+      <tbody>
+        <% if (!terms.length) { %><tr><td class="empty" colspan="5">No terms yet.</td></tr><% } %>
+        <% terms.forEach(function (term) { var year = yearById[String(term.academicYearId)]; %>
+          <tr>
+            <td><%= term.name %><% if (term.isCurrent) { %> · Current<% } %></td>
+            <td><%= year ? year.name : '—' %></td>
+            <td><%= ymd(term.startDate) %></td>
+            <td><%= ymd(term.endDate) %></td>
+            <td class="actions">
+              <% if (allow('terms:write') && !term.isCurrent) { %>
+                <form class="inline" action="/api/v1/terms/<%= term._id %>/set-current" method="post" data-next="/academic?notice=Current%20term%20set">
+                  <button class="text" type="submit">Make current</button>
+                </form>
+              <% } %>
+              <% if (allow('terms:write')) { %>
+                <form class="inline" action="/api/v1/terms/<%= term._id %>" method="post" data-method="DELETE" data-next="/academic?notice=Term%20removed" data-confirm="Remove this term?">
+                  <button class="text" type="submit">Remove</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (allow('terms:write') && years.length) { %>
+    <form class="form-grid" action="/api/v1/terms" method="post" data-next="/academic?notice=Term%20added">
+      <p class="form-error span-2" data-error hidden></p>
+      <label class="field"><span>Year</span>
+        <select name="academicYearId" required>
+          <% years.forEach(function (year) { %><option value="<%= year._id %>"><%= year.name %></option><% }) %>
+        </select>
+      </label>
+      <label class="field"><span>Name</span><input name="name" required maxlength="50" placeholder="Term 1"></label>
+      <label class="field"><span>Starts</span><input name="startDate" type="date" required></label>
+      <label class="field"><span>Ends</span><input name="endDate" type="date" required></label>
+      <div><button class="button" type="submit">Add term</button></div>
+    </form>
+  <% } %>
+</section>
+<% } %>
+
+<% if (allow('classes:read')) { %>
+<section class="block">
+  <h2>Classes</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Class</th><th>Level</th><th>Capacity</th><th>Teacher</th><th></th></tr></thead>
+      <tbody>
+        <% if (!classes.length) { %><tr><td class="empty" colspan="5">No classes yet.</td></tr><% } %>
+        <% classes.forEach(function (klass) { var teacher = staffById[String(klass.classTeacherId)]; %>
+          <tr>
+            <td><%= classLabel(klass) %></td>
+            <td><%= klass.level ?? '—' %></td>
+            <td><%= klass.capacity ?? '—' %></td>
+            <td><%= teacher ? personName(teacher) : '—' %></td>
+            <td>
+              <% if (allow('classes:write')) { %>
+                <form class="inline" action="/api/v1/classes/<%= klass._id %>" method="post" data-method="DELETE" data-next="/academic?notice=Class%20removed" data-confirm="Remove this class?">
+                  <button class="text" type="submit">Remove</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (allow('classes:write')) { %>
+    <form class="form-grid" action="/api/v1/classes" method="post" data-next="/academic?notice=Class%20added">
+      <p class="form-error span-2" data-error hidden></p>
+      <label class="field"><span>Name</span><input name="name" required maxlength="50" placeholder="Form 1"></label>
+      <label class="field"><span>Stream</span><input name="stream" maxlength="20" placeholder="A"></label>
+      <label class="field"><span>Level</span><input name="level" type="number" min="0" max="30"></label>
+      <label class="field"><span>Capacity</span><input name="capacity" type="number" min="1" max="500"></label>
+      <label class="field span-2"><span>Class teacher</span>
+        <select name="classTeacherId">
+          <option value="">None</option>
+          <% staff.forEach(function (member) { %><option value="<%= member._id %>"><%= personName(member) %></option><% }) %>
+        </select>
+      </label>
+      <div><button class="button" type="submit">Add class</button></div>
+    </form>
+  <% } %>
+</section>
+<% } %>
+
+<% if (allow('subjects:read')) { %>
+<section class="block">
+  <h2>Subjects</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Subject</th><th>Code</th><th>Type</th><th></th></tr></thead>
+      <tbody>
+        <% if (!subjects.length) { %><tr><td class="empty" colspan="4">No subjects yet.</td></tr><% } %>
+        <% subjects.forEach(function (subject) { %>
+          <tr>
+            <td><%= subject.name %></td>
+            <td><%= subject.code %></td>
+            <td><%= subject.type %></td>
+            <td>
+              <% if (allow('subjects:write')) { %>
+                <form class="inline" action="/api/v1/subjects/<%= subject._id %>" method="post" data-method="DELETE" data-next="/academic?notice=Subject%20removed" data-confirm="Remove this subject?">
+                  <button class="text" type="submit">Remove</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (allow('subjects:write')) { %>
+    <form class="form-grid" action="/api/v1/subjects" method="post" data-next="/academic?notice=Subject%20added">
+      <p class="form-error span-2" data-error hidden></p>
+      <label class="field"><span>Name</span><input name="name" required maxlength="100"></label>
+      <label class="field"><span>Code</span><input name="code" required maxlength="20"></label>
+      <label class="field"><span>Type</span>
+        <select name="type"><option value="core">Core</option><option value="optional">Optional</option></select>
+      </label>
+      <div><button class="button" type="submit">Add subject</button></div>
+    </form>
+  <% } %>
+</section>
+<% } %>
+
+<% if (allow('class-subjects:read')) { %>
+<section class="block">
+  <h2>Teaching</h2>
+  <p class="hint">Which subjects a class takes, and who teaches them.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Class</th><th>Subject</th><th>Teacher</th><th></th></tr></thead>
+      <tbody>
+        <% if (!assignments.length) { %><tr><td class="empty" colspan="4">No assignments yet.</td></tr><% } %>
+        <% assignments.forEach(function (row) { %>
+          <tr>
+            <td><%= classLabel(classById[String(row.classId)]) || '—' %></td>
+            <td><%= (subjectById[String(row.subjectId)] || {}).name || '—' %></td>
+            <td><%= personName(staffById[String(row.teacherId)]) || '—' %></td>
+            <td>
+              <% if (allow('class-subjects:write')) { %>
+                <form class="inline" action="/api/v1/class-subjects/<%= row._id %>" method="post" data-method="DELETE" data-next="/academic?notice=Assignment%20removed" data-confirm="Remove this assignment?">
+                  <button class="text" type="submit">Remove</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (allow('class-subjects:write') && classes.length && subjects.length) { %>
+    <form class="form-grid" action="/api/v1/class-subjects" method="post" data-next="/academic?notice=Assignment%20added">
+      <p class="form-error span-2" data-error hidden></p>
+      <label class="field"><span>Class</span>
+        <select name="classId" required>
+          <% classes.forEach(function (klass) { %><option value="<%= klass._id %>"><%= classLabel(klass) %></option><% }) %>
+        </select>
+      </label>
+      <label class="field"><span>Subject</span>
+        <select name="subjectId" required>
+          <% subjects.forEach(function (subject) { %><option value="<%= subject._id %>"><%= subject.name %></option><% }) %>
+        </select>
+      </label>
+      <label class="field span-2"><span>Teacher</span>
+        <select name="teacherId">
+          <option value="">None</option>
+          <% staff.forEach(function (member) { %><option value="<%= member._id %>"><%= personName(member) %></option><% }) %>
+        </select>
+      </label>
+      <div><button class="button" type="submit">Assign</button></div>
+    </form>
+  <% } %>
+</section>
+<% } %>
+<%- include('../partials/close') %>

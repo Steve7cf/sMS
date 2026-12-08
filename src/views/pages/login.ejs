@@ -1,0 +1,14 @@
+<%- include('../partials/open') %>
+<section class="signin">
+  <div class="page-head">
+    <h1>Sign in</h1>
+    <% if (motto) { %><p class="lede"><%= motto %></p><% } %>
+  </div>
+  <form class="stack" action="/api/v1/auth/login" method="post" data-next="/">
+    <p class="form-error" data-error hidden></p>
+    <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+    <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button large block" type="submit">Sign in</button>
+  </form>
+</section>
+<%- include('../partials/close') %>

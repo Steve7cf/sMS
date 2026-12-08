@@ -5,6 +5,7 @@ import { SchoolSettings } from '../../models/system.js';
 import { ok } from '../../lib/respond.js';
 import { audit } from '../../services/audit.js';
 import { AppError } from '../../middleware/errorHandler.js';
+import { ACCENT_IDS } from '../../config/accents.js';
 import { phone } from '../../lib/validators.js';
 
 export const mountPath = '/api/v1/settings';
@@ -22,6 +23,7 @@ const updateSchema = z.object({
   timezone: z.string().trim().min(3).max(60).optional(),
   invoicePrefix: z.string().trim().min(1).max(10).toUpperCase().optional(),
   receiptPrefix: z.string().trim().min(1).max(10).toUpperCase().optional(),
+  accent: z.enum(ACCENT_IDS).optional(),
 });
 
 const router = Router();

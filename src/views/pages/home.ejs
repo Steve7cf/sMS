@@ -1,0 +1,37 @@
+<%- include('../partials/open') %>
+<div class="page-head">
+  <h1>Overview</h1>
+  <p class="lede">Signed in as <%= user.name %>, <%= roleLabel(user.role) %>.<% if (motto) { %> <%= motto %><% } %></p>
+  <% if (notice) { %><p class="banner"><%= notice %></p><% } %>
+</div>
+
+<% if (counts || attendance || fees) { %>
+  <div class="figures">
+    <% if (counts) { %>
+      <div><strong><%= counts.students %></strong><span>Students</span></div>
+      <div><strong><%= counts.staff %></strong><span>Staff</span></div>
+      <div><strong><%= counts.classes %></strong><span>Classes</span></div>
+    <% } %>
+    <% if (attendance) { %>
+      <div><strong><%= attendance.rate == null ? '—' : attendance.rate + '%' %></strong><span>Present today</span></div>
+    <% } %>
+    <% if (fees) { %>
+      <div><strong><%= money(fees.outstanding) %></strong><span>Outstanding</span></div>
+    <% } %>
+  </div>
+<% } %>
+
+<section class="block">
+  <h2>Notices</h2>
+  <% if (!announcements.length) { %><p class="empty">No notices.</p><% } %>
+  <ul class="notice-list">
+    <% announcements.forEach(function (item) { %>
+      <li>
+        <h3><%= item.title %></h3>
+        <p><%= item.body %></p>
+        <p class="meta"><%= when(item.publishAt || item.createdAt) %><% if (item.pinned) { %> · Pinned<% } %></p>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+<%- include('../partials/close') %>

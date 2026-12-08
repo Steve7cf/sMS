@@ -1,0 +1,61 @@
+<%- include('../partials/open') %>
+<div class="page-head">
+  <h1>Schools</h1>
+  <p class="lede">Create a school, then open it on its own address.</p>
+  <% if (notice) { %><p class="banner"><%= notice %></p><% } %>
+</div>
+
+<section class="block">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>School</th><th>Address</th><th>Plan</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% if (!schools.length) { %><tr><td class="empty" colspan="5">No schools yet.</td></tr><% } %>
+        <% schools.forEach(function (school) { %>
+          <tr>
+            <td><%= school.name %></td>
+            <td><a href="<%= schoolUrl(school.subdomain) %>"><%= schoolHost(school.subdomain) %></a></td>
+            <td><%= school.plan || 'basic' %></td>
+            <td><%= school.status %></td>
+            <td>
+              <% if (school.status === 'active') { %>
+                <form class="inline" action="/api/v1/platform/schools/<%= school._id %>" method="post" data-method="PATCH" data-next="/?notice=School%20updated" data-confirm="Suspend this school? Sign-in stops immediately.">
+                  <input type="hidden" name="status" value="suspended">
+                  <button class="text" type="submit">Suspend</button>
+                </form>
+              <% } else { %>
+                <form class="inline" action="/api/v1/platform/schools/<%= school._id %>" method="post" data-method="PATCH" data-next="/?notice=School%20updated">
+                  <input type="hidden" name="status" value="active">
+                  <button class="text" type="submit">Activate</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block">
+  <h2>New school</h2>
+  <p class="hint">A preset fills the grading scale and currency. The school can change both later.</p>
+  <form class="form-grid" action="/api/v1/platform/schools" method="post" data-next="/?notice=School%20created">
+    <p class="form-error span-2" data-error hidden></p>
+    <label class="field"><span>Name</span><input name="name" required maxlength="150"></label>
+    <label class="field"><span>Subdomain</span><input name="subdomain" required maxlength="63" pattern="[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?" autocapitalize="off" spellcheck="false"></label>
+    <label class="field"><span>Preset</span>
+      <select name="preset">
+        <option value="tz-secondary">Tanzania secondary</option>
+        <option value="tz-primary">Tanzania primary</option>
+        <option value="blank">Blank</option>
+      </select>
+    </label>
+    <label class="field"><span>Plan</span><input name="plan" maxlength="50" placeholder="basic"></label>
+    <label class="field"><span>First admin</span><input name="admin[name]" required maxlength="100"></label>
+    <label class="field"><span>Admin email</span><input name="admin[email]" type="email" required maxlength="254"></label>
+    <label class="field span-2"><span>Admin password</span><input name="admin[password]" type="text" required minlength="10" autocomplete="new-password"></label>
+    <div class="span-2"><button class="button" type="submit">Create school</button></div>
+  </form>
+</section>
+<%- include('../partials/close') %>

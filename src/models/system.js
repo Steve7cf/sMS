@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { ACCENT_IDS } from '../config/accents.js';
 import { ROLES } from '../config/constants.js';
 import { tenantModel } from './plugins/tenant.js';
 
@@ -47,6 +48,7 @@ export const SchoolSettings = tenantModel(
     timezone: { type: String, default: 'Africa/Dar_es_Salaam' },
     invoicePrefix: { type: String, default: 'INV', uppercase: true, maxlength: 10 },
     receiptPrefix: { type: String, default: 'RCT', uppercase: true, maxlength: 10 },
+    accent: { type: String, enum: ACCENT_IDS, default: 'blue' },
   },
   { softDelete: false, indexes: [{ keys: {}, unique: true }] },
 );

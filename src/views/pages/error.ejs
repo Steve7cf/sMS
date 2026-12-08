@@ -1,20 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-accent="blue" data-appearance="light" data-choice="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= status %> | School Management System</title>
-  <style nonce="<%= cspNonce %>">
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-    main { text-align: center; padding: 1rem; }
-    h1 { font-size: 4rem; margin: 0; }
-  </style>
+  <title><%= status %> — Schools</title>
+  <link rel="stylesheet" href="/styles/app.css">
+  <script nonce="<%= cspNonce %>">
+    (function () {
+      var match = document.cookie.match(/(?:^|; )appearance=([^;]*)/);
+      var choice = match ? decodeURIComponent(match[1]) : 'auto';
+      if (choice !== 'light' && choice !== 'dark' && choice !== 'auto') choice = 'auto';
+      var dark = choice === 'dark' || (choice === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var root = document.documentElement;
+      root.dataset.choice = choice;
+      root.dataset.appearance = dark ? 'dark' : 'light';
+    })();
+  </script>
 </head>
 <body>
-  <main>
+  <main class="wrap miss">
+    <p class="eyebrow">Schools</p>
     <h1><%= status %></h1>
     <p><%= message %></p>
-    <p><a href="/">Back to home</a></p>
+    <p><a href="/">Back</a></p>
   </main>
+  <script src="/scripts/theme.js"></script>
 </body>
 </html>
